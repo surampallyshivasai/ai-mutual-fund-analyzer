@@ -1,12 +1,35 @@
+from datetime import date
+from decimal import Decimal
+
 import pandas as pd
 import streamlit as st
+from pydantic import ValidationError
+
+from fundlens.analytics import (
+    AnalysisReadinessStatus,
+    AssetClass,
+    ClassificationStatus,
+    DisclosureStatus,
+    FundAllocation,
+    FundHoldingsSnapshot,
+    Holding,
+    InputReconciliationStatus,
+    MarketCapClassification,
+    PortfolioAllocation,
+    PortfolioAnalysisResult,
+    ResultStatus,
+    SecurityIdentifierType,
+    analyze_portfolio,
+)
 
 from fundlens.config import get_settings
 from fundlens.database.read_service import (
+    AnalysisReadySnapshot,
     DashboardDatabaseError,
     DashboardDatabaseNotFoundError,
     DashboardReadService,
     DashboardSchemaError,
+    HoldingRecord,
     SnapshotSummary,
 )
 from fundlens.logging_config import configure_logging
@@ -18,6 +41,322 @@ from fundlens.sources.registry import (
     TechnicalStatus,
     load_registry,
 )
+
+
+_MAX_INVESTMENT_AMOUNT_INR = 1_000_000_000_000.0
+
+
+def _asset_class_for_record(record: HoldingRecord) -> AssetClass:
+    asset_type = record.asset_type.strip().upper().replace(" ", "_")
+    if record.position_kind == "AGGREGATE":
+        return AssetClass.AGGREGATE
+    if record.position_kind == "BALANCE":
+        if asset_type in {
+            "CASH",
+            "NET_CASH",
+            "NET_CURRENT_ASSETS",
+            "NET_RECEIVABLES_PAYABLES",
+        }:
+            return AssetClass.CASH
+        return AssetClass.OTHER
+
+    return {
+        "EQUITY": AssetClass.EQUITY,
+        "DOMESTIC_EQUITY": AssetClass.EQUITY,
+        "FOREIGN_EQUITY": AssetClass.EQUITY,
+        "DEBT": AssetClass.DEBT,
+        "REPO_TREPS": AssetClass.DEBT,
+        "CASH": AssetClass.CASH,
+        "FUND_UNIT": AssetClass.FUND_UNIT,
+        "MUTUAL_FUND_UNIT": AssetClass.FUND_UNIT,
+        "DERIVATIVE": AssetClass.DERIVATIVE,
+        "OTHER": AssetClass.OTHER,
+    }.get(asset_type, AssetClass.UNCLASSIFIED)
+
+
+def _to_analytics_snapshot(
+    eligible: AnalysisReadySnapshot,
+) -> FundHoldingsSnapshot:
+    summary = eligible.summary
+    if eligible.derivative_record_count:
+        raise ValueError(
+            "Snapshot has separately stored derivative disclosures that are not "
+            "included in NAV holdings analysis."
+        )
+    if (
+        summary.disclosure_scope != "COMPLETE_DISCLOSURE"
+        or summary.reconciliation_status != "PASS"
+        or summary.readiness_status != "READY"
+        or not summary.is_active_revision
+    ):
+        raise ValueError("Snapshot no longer meets explicit analysis readiness.")
+    if summary.weight_basis != "PERCENT_TO_NET_ASSETS":
+        raise ValueError(
+            f"Unsupported holdings weight basis: {summary.weight_basis}."
+        )
+    if not eligible.holdings:
+        raise ValueError("Ready snapshot contains no holding records.")
+
+    positions: list[Holding] = []
+    for record in eligible.holdings:
+        if (
+            record.weight_parse_status != "PARSED"
+            or record.weight_to_net_assets is None
+        ):
+            raise ValueError(
+                f"Snapshot row {record.source_row} has no parsed NAV weight."
+            )
+
+        asset_class = _asset_class_for_record(record)
+        sector = None
+        sector_status = ClassificationStatus.UNKNOWN
+        if asset_class == AssetClass.EQUITY and record.industry_or_rating:
+            sector = record.industry_or_rating.strip() or None
+            if sector is not None:
+                sector_status = ClassificationStatus.UNVERIFIED
+
+        isin = record.isin.strip() if record.isin and record.isin.strip() else None
+        positions.append(
+            Holding(
+                security_identifier=isin,
+                security_identifier_type=(
+                    SecurityIdentifierType.ISIN if isin else None
+                ),
+                security_name=record.security_name,
+                asset_class=asset_class,
+                holding_weight_pct=Decimal(
+                    str(record.weight_to_net_assets)
+                )
+                * Decimal("100"),
+                sector=sector,
+                sector_classification_status=sector_status,
+                market_cap_classification=MarketCapClassification.UNKNOWN,
+                market_cap_classification_status=ClassificationStatus.UNKNOWN,
+            )
+        )
+
+    reporting_date = date.fromisoformat(summary.reporting_date)
+    return FundHoldingsSnapshot(
+        fund_identifier=f"{summary.scheme_name} · {summary.scheme_variant}",
+        reporting_date=reporting_date,
+        disclosure_status=DisclosureStatus.COMPLETE,
+        reconciliation_status=InputReconciliationStatus.PASS,
+        analysis_readiness_status=AnalysisReadinessStatus.READY,
+        reported_total_weight_pct=Decimal(str(summary.reconciled_weight))
+        * Decimal("100"),
+        positions=tuple(positions),
+    )
+
+
+def _format_money(value: Decimal | None) -> str:
+    return "Not available" if value is None else f"₹{value:,.2f}"
+
+
+def _format_percent(value: Decimal | None) -> str:
+    return "Not available" if value is None else f"{value:.4f}%"
+
+
+def _render_portfolio_analysis(result: PortfolioAnalysisResult) -> None:
+    quality = result.data_quality
+    st.markdown("#### Data quality and coverage")
+    quality_columns = st.columns(6)
+    quality_columns[0].metric(
+        "Allocated investment",
+        _format_money(quality.total_allocated_investment_inr),
+    )
+    quality_columns[1].metric(
+        "Holdings coverage",
+        _format_percent(quality.total_holdings_coverage_pct),
+    )
+    quality_columns[2].metric(
+        "Unclassified exposure",
+        _format_money(quality.unclassified_exposure_amount_inr),
+    )
+    quality_columns[3].metric(
+        "Missing identifier",
+        _format_money(quality.missing_identifier_exposure_amount_inr),
+    )
+    quality_columns[4].metric(
+        "Missing sector",
+        _format_money(quality.missing_sector_exposure_amount_inr),
+    )
+    quality_columns[5].metric(
+        "Missing market cap",
+        _format_money(quality.missing_market_cap_exposure_amount_inr),
+    )
+    st.caption(
+        f"Readiness: {quality.readiness_status.value} · "
+        f"Reconciliation: {quality.reconciliation_status.value} · "
+        f"{quality.measurements_note}"
+    )
+    for issue in quality.blocking_issues:
+        st.error(issue)
+    for warning in quality.warnings:
+        st.warning(warning)
+
+    stocks = result.combined_stock_exposure
+    st.markdown("#### Combined stock exposure")
+    st.caption(
+        f"Status: {stocks.status.value} · {stocks.denominator_description}"
+    )
+    if stocks.status == ResultStatus.UNAVAILABLE:
+        for issue in stocks.blocking_issues:
+            st.error(issue)
+    elif stocks.exposures:
+        st.dataframe(
+            pd.DataFrame(
+                [
+                    {
+                        "Security identifier": item.security_identifier,
+                        "Identifier type": item.security_identifier_type.value,
+                        "Security": item.security_name,
+                        "Portfolio exposure": _format_percent(
+                            item.combined_exposure_pct
+                        ),
+                        "Exposure amount": _format_money(item.exposure_amount_inr),
+                        "Funds holding": item.number_of_funds,
+                        "Contributing funds": ", ".join(item.contributing_funds),
+                    }
+                    for item in stocks.exposures
+                ]
+            ),
+            hide_index=True,
+            use_container_width=True,
+        )
+    else:
+        st.info("No identified equity securities were reported in these snapshots.")
+    if stocks.excluded_positions:
+        with st.expander(
+            f"Unresolved and non-stock positions ({len(stocks.excluded_positions)})"
+        ):
+            st.dataframe(
+                pd.DataFrame(
+                    [
+                        {
+                            "Fund": item.fund_identifier,
+                            "Position": item.security_name,
+                            "Asset class": item.asset_class.value,
+                            "Weight in fund": _format_percent(
+                                item.holding_weight_pct
+                            ),
+                            "Portfolio amount": _format_money(
+                                item.exposure_amount_inr
+                            ),
+                            "Reason": item.reason,
+                        }
+                        for item in stocks.excluded_positions
+                    ]
+                ),
+                hide_index=True,
+                use_container_width=True,
+            )
+
+    for section_title, section in (
+        ("Sector exposure", result.sector_exposure),
+        ("Market-cap exposure", result.market_cap_exposure),
+    ):
+        st.markdown(f"#### {section_title}")
+        st.caption(
+            f"Status: {section.status.value} · {section.denominator_description}"
+        )
+        non_classified_amount = (
+            section.non_sector_exposure_amount_inr
+            if section_title == "Sector exposure"
+            else section.non_equity_exposure_amount_inr
+        )
+        if non_classified_amount is not None:
+            st.caption(
+                f"Exposure outside this classification: "
+                f"{_format_money(non_classified_amount)}"
+            )
+        if section.status == ResultStatus.UNAVAILABLE:
+            for issue in section.blocking_issues:
+                st.error(issue)
+        elif section.allocations:
+            st.dataframe(
+                pd.DataFrame(
+                    [
+                        {
+                            "Classification": item.category,
+                            "Portfolio exposure": _format_percent(
+                                item.exposure_pct_of_portfolio
+                            ),
+                            "Exposure amount": _format_money(
+                                item.exposure_amount_inr
+                            ),
+                            "Funds": item.number_of_funds,
+                        }
+                        for item in section.allocations
+                    ]
+                ),
+                hide_index=True,
+                use_container_width=True,
+            )
+        else:
+            st.info("No classified exposure is available.")
+
+    st.markdown("#### Pairwise fund overlap")
+    if not result.pairwise_overlaps:
+        st.info("Select at least two eligible funds to calculate pairwise overlap.")
+    else:
+        st.dataframe(
+            pd.DataFrame(
+                [
+                    {
+                        "Fund A": item.fund_a_identifier,
+                        "Fund B": item.fund_b_identifier,
+                        "Status": item.status.value,
+                        "Equity overlap": _format_percent(item.overlap_pct),
+                        "Common securities": item.common_security_count,
+                        "Reason": "; ".join(item.blocking_issues) or "—",
+                    }
+                    for item in result.pairwise_overlaps
+                ]
+            ),
+            hide_index=True,
+            use_container_width=True,
+        )
+        for index, item in enumerate(result.pairwise_overlaps):
+            if item.limitations:
+                with st.expander(f"Overlap limitations · pair {index + 1}"):
+                    for limitation in item.limitations:
+                        st.write(limitation)
+
+    concentration = result.concentration
+    st.markdown("#### Concentration")
+    st.caption(
+        f"Status: {concentration.status.value} · "
+        f"{concentration.denominator_description}"
+    )
+    concentration_columns = st.columns(4)
+    concentration_columns[0].metric(
+        "Top 5 stocks",
+        _format_percent(concentration.top_5_stock_concentration_pct),
+    )
+    concentration_columns[1].metric(
+        "Top 10 stocks",
+        _format_percent(concentration.top_10_stock_concentration_pct),
+    )
+    concentration_columns[2].metric(
+        "HHI (0–1)",
+        (
+            "Not available"
+            if concentration.herfindahl_hirschman_index is None
+            else f"{concentration.herfindahl_hirschman_index:.6f}"
+        ),
+    )
+    concentration_columns[3].metric(
+        "Effective holdings",
+        (
+            "Not meaningful"
+            if concentration.effective_number_of_holdings is None
+            else f"{concentration.effective_number_of_holdings:.2f}"
+        ),
+    )
+    for issue in concentration.blocking_issues:
+        st.error(issue)
+    for warning in concentration.warnings:
+        st.warning(warning)
 
 
 settings = get_settings()
@@ -100,8 +439,14 @@ except (OSError, ValueError) as exc:
     st.stop()
 
 overview = dashboard.overview
-overview_tab, explorer_tab, quality_tab, source_registry_tab = st.tabs(
-    ["Overview", "Fund Explorer", "Data Quality", "Source Registry"]
+overview_tab, explorer_tab, quality_tab, source_registry_tab, portfolio_tab = st.tabs(
+    [
+        "Overview",
+        "Fund Explorer",
+        "Data Quality",
+        "Source Registry",
+        "Portfolio Analytics",
+    ]
 )
 
 with overview_tab:
@@ -537,3 +882,123 @@ with source_registry_tab:
     )
     st.markdown("#### Notes and limitations")
     st.write(selected_source.notes or "No notes recorded.")
+
+with portfolio_tab:
+    st.subheader("Read-only portfolio analysis")
+    analysis_ready_load_failed = False
+    try:
+        eligible_records = service.load_analysis_ready_snapshots()
+    except DashboardDatabaseError as exc:
+        st.error(f"Could not load analysis-ready holdings: {exc}")
+        eligible_records = ()
+        analysis_ready_load_failed = True
+
+    eligible_by_fund: dict[str, tuple[AnalysisReadySnapshot, FundHoldingsSnapshot]] = {}
+    excluded_reasons: list[str] = []
+    for eligible_record in eligible_records:
+        try:
+            analytics_snapshot = _to_analytics_snapshot(eligible_record)
+        except (ValueError, ValidationError) as exc:
+            excluded_reasons.append(f"{eligible_record.summary.scheme_name}: {exc}")
+            continue
+        eligible_by_fund[analytics_snapshot.fund_identifier] = (
+            eligible_record,
+            analytics_snapshot,
+        )
+
+    if excluded_reasons:
+        with st.expander(
+            f"Snapshots excluded by additional input validation "
+            f"({len(excluded_reasons)})"
+        ):
+            for reason in excluded_reasons:
+                st.write(reason)
+
+    if analysis_ready_load_failed:
+        st.info(
+            "Portfolio analysis is unavailable because eligible holdings "
+            "could not be loaded."
+        )
+    elif not eligible_by_fund:
+        st.info(
+            "Portfolio analysis is unavailable until a complete, validated "
+            "analysis-ready snapshot is onboarded. No current latest snapshots "
+            "pass the readiness and input checks."
+        )
+    else:
+        st.caption(
+            "Candidates are the latest imported snapshot per scheme and variant, "
+            "must pass readiness and input checks, and are synchronized by "
+            "reporting date. No calendar-age staleness threshold is configured."
+        )
+        eligible_dates = sorted(
+            {
+                record.summary.reporting_date
+                for record, _ in eligible_by_fund.values()
+            },
+            reverse=True,
+        )
+        selected_reporting_date = st.selectbox(
+            "Common reporting date",
+            options=eligible_dates,
+            key="portfolio_reporting_date",
+        )
+        eligible_for_date = {
+            fund_id: values
+            for fund_id, values in eligible_by_fund.items()
+            if values[0].summary.reporting_date == selected_reporting_date
+        }
+        selected_fund_ids = st.multiselect(
+            "Select eligible funds",
+            options=list(eligible_for_date),
+            format_func=lambda fund_id: fund_id,
+            key="portfolio_fund_selection",
+        )
+
+        investment_amounts: dict[str, float] = {}
+        for fund_id in selected_fund_ids:
+            snapshot_id = eligible_for_date[fund_id][0].summary.snapshot_id
+            investment_amounts[fund_id] = st.number_input(
+                f"Investment amount for {fund_id} (INR)",
+                min_value=0.0,
+                max_value=_MAX_INVESTMENT_AMOUNT_INR,
+                value=0.0,
+                step=1000.0,
+                format="%.2f",
+                key=f"portfolio_amount_{snapshot_id}",
+            )
+
+        if st.button("Analyze portfolio", type="primary"):
+            if not selected_fund_ids:
+                st.error("Select at least one eligible fund.")
+            elif any(investment_amounts[fund_id] <= 0 for fund_id in selected_fund_ids):
+                st.error("Each investment amount must be greater than zero.")
+            else:
+                try:
+                    allocations = tuple(
+                        FundAllocation(
+                            fund_identifier=fund_id,
+                            investment_amount_inr=Decimal(
+                                str(investment_amounts[fund_id])
+                            ),
+                        )
+                        for fund_id in selected_fund_ids
+                    )
+                    portfolio = PortfolioAllocation(
+                        portfolio_id=(
+                            f"dashboard-{selected_reporting_date.replace('-', '')}"
+                        ),
+                        reporting_date=date.fromisoformat(
+                            selected_reporting_date
+                        ),
+                        fund_allocations=allocations,
+                    )
+                    snapshots = tuple(
+                        eligible_for_date[fund_id][1]
+                        for fund_id in selected_fund_ids
+                    )
+                    analysis_result = analyze_portfolio(portfolio, snapshots)
+                except (ArithmeticError, ValueError, ValidationError) as exc:
+                    st.error(f"Portfolio analysis could not be completed: {exc}")
+                else:
+                    _render_portfolio_analysis(analysis_result)

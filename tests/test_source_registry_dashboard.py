@@ -31,6 +31,7 @@ def test_source_registry_tab_represents_every_registered_source(dashboard_app):
         "Fund Explorer",
         "Data Quality",
         "Source Registry",
+        "Portfolio Analytics",
     ]
 
     source_table = app.dataframe[0].value

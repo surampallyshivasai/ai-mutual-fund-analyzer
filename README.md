@@ -17,9 +17,9 @@ This repository contains a read-only Streamlit data-management dashboard and con
 
 The importer records the 30 September 2026 workbook as `PARTIAL_DISCLOSURE`: the source aggregates sub-1% equity positions into “Other Domestic Equity.” It stores no inferred ISINs and does not expose the snapshot through the analysis-ready database view. The original workbook is not modified.
 
-The standalone deterministic analytics engine is implemented in `fundlens/analytics/`, with `analyze_portfolio()` as its portfolio-level entry point. Inputs must explicitly declare complete disclosure, passing reconciliation, and analysis readiness; partial, blocked, unsynchronized, or unreconciled snapshots cannot enter calculations. It uses stable security identifiers, keeps unknown and aggregate exposure explicit, and does not infer classifications or normalize stock and sector exposure to 100% of equity. Pairwise overlap requires synchronized, complete security-level equity disclosures.
+The deterministic analytics engine is implemented in `fundlens/analytics/`, with `analyze_portfolio()` as its portfolio-level entry point. The read-only Portfolio Analytics dashboard tab passes only latest imported snapshots from the canonical analysis-ready view to the engine. Inputs must explicitly declare complete disclosure, passing reconciliation, and analysis readiness; partial, blocked, unsynchronized, or unreconciled snapshots cannot enter calculations. It uses stable security identifiers, keeps unknown and aggregate exposure explicit, and does not infer classifications or normalize stock and sector exposure to 100% of equity. Pairwise overlap requires synchronized, complete security-level equity disclosures. The engine itself has no database, external API, or AI dependencies.
 
-This engine is not connected to the dashboard, database, external APIs, or AI models. Tests use synthetic analytics fixtures only. Broader holdings ingestion and external API connections have **not** been implemented. NAV availability does not imply holdings availability. Data sources and usage rights must be verified before broader holdings analysis is built.
+Analytics dashboard tests use synthetic snapshots and temporary databases. Broader holdings ingestion and external API connections have **not** been implemented. NAV availability does not imply holdings availability. Data sources and usage rights must be verified before broader holdings analysis is built.
 
 The PPFAS importer is a controlled prototype for the inspected `PPFCF` workbook layout, not a generic AMC parser. It records derivative disclosures separately from NAV holdings and stores workbook row provenance. Text-formatted weights remain unchanged in `raw_weight_value`, with normalized weights left `NULL`; any such unresolved value marks the snapshot `BLOCKED` and excludes it from `analysis_ready_holdings_snapshots`. Same-scheme, same-date document revisions are retained; later revisions remain inactive unless explicitly activated.
 
@@ -54,7 +54,7 @@ The `.env` file is optional for defaults and is ignored by Git. The copy command
 
 The dashboard reads the configured SQLite database at `data/fundlens.db` by default using a read-only connection. It does not create, migrate, or import database content. Initialize or migrate a database separately using the approved database operation. The database and its SQLite sidecar files are excluded from Git.
 
-The dashboard tabs are Overview, Fund Explorer, Data Quality, and Source Registry. Source Registry reads the version-controlled registry JSON through its Pydantic loader and displays recorded evidence and permissions without changing or enabling any source.
+The dashboard tabs are Overview, Fund Explorer, Data Quality, Source Registry, and Portfolio Analytics. Portfolio Analytics is read-only and selects only eligible latest snapshots; it does not import data or update the database. Source Registry reads the version-controlled registry JSON through its Pydantic loader and displays recorded evidence and permissions without changing or enabling any source.
 
 ## Run tests
 

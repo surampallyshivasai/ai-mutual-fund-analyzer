@@ -73,6 +73,13 @@ class HoldingRecord:
 
 
 @dataclass(frozen=True)
+class AnalysisReadySnapshot:
+    summary: SnapshotSummary
+    holdings: tuple[HoldingRecord, ...]
+    derivative_record_count: int
+
+
+@dataclass(frozen=True)
 class ValidationRecord:
     validation_result_id: int
     scheme_name: str | None
@@ -156,30 +163,100 @@ class DashboardReadService:
             validation_results = self._load_validation_results(connection)
         return DashboardData(overview, snapshots, validation_results)
 
+    def load_analysis_ready_snapshots(self) -> tuple[AnalysisReadySnapshot, ...]:
+        """Load only imported snapshots approved by the database readiness view."""
+        with self._read_connection() as connection:
+            ready_rows = connection.execute(
+                """
+                SELECT
+                    ready.snapshot_id,
+                    (
+                        SELECT COUNT(*)
+                        FROM derivative_records AS derivative
+                        WHERE derivative.snapshot_id = ready.snapshot_id
+                    ) AS derivative_record_count
+                FROM analysis_ready_holdings_snapshots AS ready
+                JOIN source_documents AS document
+                  ON document.source_document_id = ready.source_document_id
+                WHERE document.import_status = 'IMPORTED'
+                  AND NOT EXISTS (
+                      SELECT 1
+                      FROM import_validation_results AS validation
+                      WHERE validation.snapshot_id = ready.snapshot_id
+                        AND validation.result = 'FAIL'
+                  )
+                  AND ready.reporting_date = (
+                      SELECT MAX(latest.reporting_date)
+                      FROM holdings_snapshots AS latest
+                      JOIN source_documents AS latest_document
+                        ON latest_document.source_document_id =
+                           latest.source_document_id
+                      WHERE latest.scheme_name = ready.scheme_name
+                        AND latest.scheme_variant = ready.scheme_variant
+                        AND latest_document.import_status = 'IMPORTED'
+                  )
+                ORDER BY ready.reporting_date DESC,
+                         ready.scheme_name,
+                         ready.scheme_variant
+                """
+            ).fetchall()
+            summaries = {
+                snapshot.snapshot_id: snapshot
+                for snapshot in self._load_snapshots(connection)
+            }
+
+            ready_snapshots: list[AnalysisReadySnapshot] = []
+            for row in ready_rows:
+                snapshot_id = row["snapshot_id"]
+                summary = summaries.get(snapshot_id)
+                if summary is None:
+                    raise DashboardDatabaseError(
+                        f"Analysis-ready snapshot {snapshot_id} is missing "
+                        "from the imported dashboard snapshot list."
+                    )
+                ready_snapshots.append(
+                    AnalysisReadySnapshot(
+                        summary=summary,
+                        holdings=self._load_snapshot_holdings(
+                            connection,
+                            snapshot_id,
+                        ),
+                        derivative_record_count=row["derivative_record_count"],
+                    )
+                )
+
+        return tuple(ready_snapshots)
+
     def get_snapshot_holdings(self, snapshot_id: int) -> tuple[HoldingRecord, ...]:
         if not isinstance(snapshot_id, int) or snapshot_id <= 0:
             raise ValueError("snapshot_id must be a positive integer.")
 
         with self._read_connection() as connection:
-            rows = connection.execute(
-                """
-                SELECT
-                    source_row,
-                    original_security_name,
-                    asset_type,
-                    position_kind,
-                    weight_to_net_assets,
-                    raw_weight_value,
-                    weight_parse_status,
-                    isin,
-                    industry_or_rating
-                FROM holding_records
-                WHERE snapshot_id = ?
-                ORDER BY source_row, holding_record_id
-                """,
-                (snapshot_id,),
-            ).fetchall()
+            return self._load_snapshot_holdings(connection, snapshot_id)
 
+    @staticmethod
+    def _load_snapshot_holdings(
+        connection: sqlite3.Connection,
+        snapshot_id: int,
+    ) -> tuple[HoldingRecord, ...]:
+        rows = connection.execute(
+            """
+            SELECT
+                source_row,
+                original_security_name,
+                asset_type,
+                position_kind,
+                weight_to_net_assets,
+                raw_weight_value,
+                weight_parse_status,
+                isin,
+                industry_or_rating
+            FROM holding_records
+            WHERE snapshot_id = ?
+            ORDER BY source_row, holding_record_id
+            """,
+            (snapshot_id,),
+        ).fetchall()
         return tuple(
             HoldingRecord(
                 source_row=row["source_row"],

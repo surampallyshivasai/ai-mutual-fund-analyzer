@@ -1,0 +1,626 @@
+{
+  "organizations": [
+    {"organization_id": "ppfas", "name": "PPFAS Asset Management Pvt. Ltd.", "organization_type": "AMC", "official_domains": ["ppfas.com"]},
+    {"organization_id": "nippon-india", "name": "Nippon India Mutual Fund", "organization_type": "AMC", "official_domains": ["nipponindiaim.com"]},
+    {"organization_id": "hdfc", "name": "HDFC Mutual Fund", "organization_type": "AMC", "official_domains": ["hdfcfund.com"]},
+    {"organization_id": "sbi", "name": "SBI Mutual Fund", "organization_type": "AMC", "official_domains": ["sbimf.com"]},
+    {"organization_id": "icici-prudential", "name": "ICICI Prudential Mutual Fund", "organization_type": "AMC", "official_domains": ["icicipruamc.com"]},
+    {"organization_id": "kotak", "name": "Kotak Mutual Fund", "organization_type": "AMC", "official_domains": ["kotakmf.com"]},
+    {"organization_id": "axis", "name": "Axis Mutual Fund", "organization_type": "AMC", "official_domains": ["axismf.com"]},
+    {"organization_id": "mirae-asset", "name": "Mirae Asset Mutual Fund", "organization_type": "AMC", "official_domains": ["miraeassetmf.co.in"]},
+    {"organization_id": "uti", "name": "UTI Mutual Fund", "organization_type": "AMC", "official_domains": ["utimf.com"]},
+    {"organization_id": "dsp", "name": "DSP Mutual Fund", "organization_type": "AMC", "official_domains": ["dspim.com"]},
+    {"organization_id": "accord-fintech", "name": "Accord Fintech", "organization_type": "VENDOR", "official_domains": ["accordfintech.com"]},
+    {"organization_id": "ace-mf-nxt", "name": "ACE MF NXT", "organization_type": "VENDOR", "official_domains": ["accordfintech.com"]},
+    {"organization_id": "morningstar", "name": "Morningstar", "organization_type": "VENDOR", "official_domains": ["morningstar.com"]},
+    {"organization_id": "mfapi", "name": "MFAPI.in", "organization_type": "VENDOR", "official_domains": ["mfapi.in"]},
+    {"organization_id": "amfi", "name": "Association of Mutual Funds in India", "organization_type": "VENDOR", "official_domains": ["amfiindia.com"]},
+    {"organization_id": "nse-indices", "name": "NSE Indices Ltd.", "organization_type": "INDEX_PROVIDER", "official_domains": ["niftyindices.com"]},
+    {"organization_id": "bse-indices", "name": "BSE Indices", "organization_type": "INDEX_PROVIDER", "official_domains": ["bseindices.com"]}
+  ],
+  "sources": [
+    {
+      "source_id": "ppfas-ppfcf-portfolio",
+      "organization_id": "ppfas",
+      "source_name": "PPFCF monthly portfolio archive",
+      "source_type": "AMC_PORTFOLIO_DISCLOSURE",
+      "official_url": "https://amc.ppfas.com/downloads/portfolio-disclosure/",
+      "data_categories": ["PORTFOLIO_HOLDINGS", "DERIVATIVES"],
+      "supported_formats": ["XLSX", "XLS"],
+      "access_method": "DIRECT_DOWNLOAD",
+      "authentication_required": false,
+      "reporting_frequency": "MONTHLY",
+      "historical_availability": true,
+      "technical_status": "SAMPLE_VERIFIED",
+      "operational_status": "NOT_ENABLED",
+      "last_verified_at": "2026-12-10",
+      "capabilities": {
+        "scheme_metadata": {"value": "YES", "evidence_ids": ["ppfas-nov-2026-sample"]},
+        "latest_holdings": {"value": "YES", "evidence_ids": ["ppfas-nov-2026-sample", "ppfas-import-regression"]},
+        "equity_isin": {"value": "YES", "evidence_ids": ["ppfas-nov-2026-sample", "ppfas-import-regression"]},
+        "debt_isin": {"value": "YES", "evidence_ids": ["ppfas-nov-2026-sample", "ppfas-import-regression"]},
+        "quantity": {"value": "YES", "evidence_ids": ["ppfas-nov-2026-sample", "ppfas-import-regression"]},
+        "market_value": {"value": "YES", "evidence_ids": ["ppfas-nov-2026-sample", "ppfas-import-regression"]},
+        "portfolio_weight": {"value": "YES", "evidence_ids": ["ppfas-nov-2026-sample", "ppfas-import-regression"]},
+        "foreign_holdings": {"value": "YES", "evidence_ids": ["ppfas-nov-2026-sample", "ppfas-import-regression"]},
+        "derivatives": {"value": "YES", "evidence_ids": ["ppfas-nov-2026-sample", "ppfas-import-regression"]},
+        "cash_and_receivables": {"value": "YES", "evidence_ids": ["ppfas-nov-2026-sample", "ppfas-import-regression"]},
+        "aggregate_positions": {"value": "YES", "evidence_ids": ["ppfas-nov-2026-sample", "ppfas-import-regression"]},
+        "plan_option_identification": {"value": "NO", "evidence_ids": ["ppfas-nov-2026-sample"]}
+      },
+      "notes": "The November 2026 PPFCF workbook was validated by the Phase 6B actual-workbook regression. It separates derivatives from NAV holdings and includes domestic/foreign equity, debt, a liquid-fund unit, repo/TREPS, and balances. Equity ISIN coverage was 64/64 and debt 40/40 in this sample. Five NAV weights and five derivative exposures remain unresolved text; NIL subtotal parsing also blocks readiness. The inspected report does not identify a plan/option. Rights remain UNKNOWN."
+    },
+    {
+      "source_id": "nippon-flexicap-portfolio",
+      "organization_id": "nippon-india",
+      "source_name": "Nippon India Flexi Cap monthly portfolio disclosure",
+      "source_type": "AMC_PORTFOLIO_DISCLOSURE",
+      "official_url": "https://mf.nipponindiaim.com/FundsAndPerformance/Pages/NipponIndia-Flexi-Cap-Fund.aspx",
+      "data_categories": ["PORTFOLIO_HOLDINGS"],
+      "supported_formats": ["XLSX"],
+      "access_method": "DIRECT_DOWNLOAD",
+      "authentication_required": false,
+      "reporting_frequency": "UNKNOWN",
+      "historical_availability": null,
+      "technical_status": "SAMPLE_VERIFIED",
+      "operational_status": "NOT_ENABLED",
+      "last_verified_at": "2026-12-10",
+      "capabilities": {
+        "scheme_metadata": {"value": "YES", "evidence_ids": ["nippon-sep-2026-sample"]},
+        "latest_holdings": {"value": "YES", "evidence_ids": ["nippon-sep-2026-sample", "nippon-import-test"]},
+        "equity_isin": {"value": "NO", "evidence_ids": ["nippon-sep-2026-sample"]},
+        "quantity": {"value": "NO", "evidence_ids": ["nippon-sep-2026-sample"]},
+        "market_value": {"value": "NO", "evidence_ids": ["nippon-sep-2026-sample"]},
+        "portfolio_weight": {"value": "YES", "evidence_ids": ["nippon-sep-2026-sample", "nippon-import-test"]},
+        "cash_and_receivables": {"value": "YES", "evidence_ids": ["nippon-sep-2026-sample"]},
+        "aggregate_positions": {"value": "YES", "evidence_ids": ["nippon-sep-2026-sample", "nippon-import-test"]},
+        "plan_option_identification": {"value": "NO", "evidence_ids": ["nippon-sep-2026-sample"]}
+      },
+      "notes": "The September 2026 sample imported as PARTIAL_DISCLOSURE: 36 named equities plus an 'Other Domestic Equity' aggregate (28.61%) and Net Current Assets. The inspected detail table has no ISIN, quantity, or market-value columns. One monthly sample does not establish archive depth or publication cadence. Rights remain UNKNOWN."
+    },
+    {
+      "source_id": "hdfc-portfolio",
+      "organization_id": "hdfc",
+      "source_name": "HDFC portfolio disclosure candidate",
+      "source_type": "AMC_PORTFOLIO_DISCLOSURE",
+      "official_url": "https://www.hdfcfund.com/statutory-disclosures/portfolio-disclosure",
+      "data_categories": ["PORTFOLIO_HOLDINGS"],
+      "supported_formats": [],
+      "access_method": "UNKNOWN",
+      "authentication_required": null,
+      "reporting_frequency": "UNKNOWN",
+      "historical_availability": null,
+      "technical_status": "UNVERIFIED",
+      "operational_status": "NOT_ENABLED",
+      "last_verified_at": "2026-12-10",
+      "notes": "Candidate route returned 403 in the Phase 7A check. No file, format, archive, or holding fields verified. Rights remain UNKNOWN."
+    },
+    {
+      "source_id": "sbi-portfolio",
+      "organization_id": "sbi",
+      "source_name": "SBI portfolio disclosure candidate",
+      "source_type": "AMC_PORTFOLIO_DISCLOSURE",
+      "official_url": "https://www.sbimf.com/en-us/investor-services/portfolio-disclosure",
+      "data_categories": ["PORTFOLIO_HOLDINGS"],
+      "supported_formats": [],
+      "access_method": "UNKNOWN",
+      "authentication_required": null,
+      "reporting_frequency": "UNKNOWN",
+      "historical_availability": null,
+      "technical_status": "UNVERIFIED",
+      "operational_status": "NOT_ENABLED",
+      "last_verified_at": "2026-12-10",
+      "notes": "Candidate route returned 404 in the Phase 7A check. No portfolio file, format, archive, or holding fields verified. Rights remain UNKNOWN."
+    },
+    {
+      "source_id": "icici-prudential-portfolio",
+      "organization_id": "icici-prudential",
+      "source_name": "ICICI Prudential portfolio disclosure",
+      "source_type": "AMC_PORTFOLIO_DISCLOSURE",
+      "official_url": "https://www.icicipruamc.com/",
+      "data_categories": ["PORTFOLIO_HOLDINGS"],
+      "supported_formats": [],
+      "access_method": "UNKNOWN",
+      "authentication_required": null,
+      "reporting_frequency": "UNKNOWN",
+      "historical_availability": null,
+      "technical_status": "UNVERIFIED",
+      "operational_status": "NOT_ENABLED",
+      "last_verified_at": "2026-12-10",
+      "notes": "Official site was accessible, but a current portfolio-download route and sample were not confirmed. Rights remain UNKNOWN."
+    },
+    {
+      "source_id": "kotak-portfolio",
+      "organization_id": "kotak",
+      "source_name": "Kotak portfolio disclosure candidate",
+      "source_type": "AMC_PORTFOLIO_DISCLOSURE",
+      "official_url": "https://www.kotakmf.com/Information/Portfolio",
+      "data_categories": ["PORTFOLIO_HOLDINGS"],
+      "supported_formats": [],
+      "access_method": "UNKNOWN",
+      "authentication_required": null,
+      "reporting_frequency": "UNKNOWN",
+      "historical_availability": null,
+      "technical_status": "UNVERIFIED",
+      "operational_status": "NOT_ENABLED",
+      "last_verified_at": "2026-12-10",
+      "notes": "Candidate route encountered bot protection. No file, format, archive, or holding fields verified. Rights remain UNKNOWN."
+    },
+    {
+      "source_id": "axis-portfolio",
+      "organization_id": "axis",
+      "source_name": "Axis portfolio disclosure candidate",
+      "source_type": "AMC_PORTFOLIO_DISCLOSURE",
+      "official_url": "https://www.axismf.com/downloads/portfolio-disclosure",
+      "data_categories": ["PORTFOLIO_HOLDINGS"],
+      "supported_formats": [],
+      "access_method": "UNKNOWN",
+      "authentication_required": null,
+      "reporting_frequency": "UNKNOWN",
+      "historical_availability": null,
+      "technical_status": "UNVERIFIED",
+      "operational_status": "NOT_ENABLED",
+      "last_verified_at": "2026-12-10",
+      "notes": "Candidate route returned not found. No portfolio file, format, archive, or holding fields verified. Rights remain UNKNOWN."
+    },
+    {
+      "source_id": "mirae-portfolio",
+      "organization_id": "mirae-asset",
+      "source_name": "Mirae Asset portfolio disclosure candidate",
+      "source_type": "AMC_PORTFOLIO_DISCLOSURE",
+      "official_url": "https://www.miraeassetmf.co.in/",
+      "data_categories": ["PORTFOLIO_HOLDINGS"],
+      "supported_formats": [],
+      "access_method": "UNKNOWN",
+      "authentication_required": null,
+      "reporting_frequency": "UNKNOWN",
+      "historical_availability": null,
+      "technical_status": "UNVERIFIED",
+      "operational_status": "NOT_ENABLED",
+      "last_verified_at": "2026-12-10",
+      "notes": "A candidate downloads/portfolio route returned not found. The official homepage was identified, but no actual portfolio file or field layout was verified. Rights remain UNKNOWN."
+    },
+    {
+      "source_id": "uti-portfolio",
+      "organization_id": "uti",
+      "source_name": "UTI portfolio disclosure candidate",
+      "source_type": "AMC_PORTFOLIO_DISCLOSURE",
+      "official_url": "https://www.utimf.com/",
+      "data_categories": ["PORTFOLIO_HOLDINGS"],
+      "supported_formats": [],
+      "access_method": "UNKNOWN",
+      "authentication_required": null,
+      "reporting_frequency": "UNKNOWN",
+      "historical_availability": null,
+      "technical_status": "UNVERIFIED",
+      "operational_status": "NOT_ENABLED",
+      "last_verified_at": "2026-12-10",
+      "notes": "The candidate disclosure page exposed an application shell, not portfolio rows. No file, format, archive, or holding fields verified. Rights remain UNKNOWN."
+    },
+    {
+      "source_id": "dsp-portfolio",
+      "organization_id": "dsp",
+      "source_name": "DSP portfolio disclosure candidate",
+      "source_type": "AMC_PORTFOLIO_DISCLOSURE",
+      "official_url": "https://www.dspim.com/insights-and-downloads",
+      "data_categories": ["PORTFOLIO_HOLDINGS"],
+      "supported_formats": [],
+      "access_method": "UNKNOWN",
+      "authentication_required": null,
+      "reporting_frequency": "UNKNOWN",
+      "historical_availability": null,
+      "technical_status": "UNVERIFIED",
+      "operational_status": "NOT_ENABLED",
+      "last_verified_at": "2026-12-10",
+      "notes": "The documents page was accessible, but no specific monthly portfolio file or field layout was verified. Rights remain UNKNOWN."
+    },
+    {
+      "source_id": "accord-mutual-fund-feed",
+      "organization_id": "accord-fintech",
+      "source_name": "Accord Mutual Fund Data Feed",
+      "source_type": "VENDOR_DATA_FEED",
+      "official_url": "https://www.accordfintech.com/market-data-feed",
+      "data_categories": ["SCHEME_METADATA", "NAV", "PORTFOLIO_HOLDINGS"],
+      "supported_formats": [],
+      "access_method": "UNKNOWN",
+      "authentication_required": null,
+      "reporting_frequency": "UNKNOWN",
+      "historical_availability": null,
+      "technical_status": "UNVERIFIED",
+      "operational_status": "NOT_ENABLED",
+      "last_verified_at": "2026-12-10",
+      "notes": "The vendor advertises scheme master, NAV, NAV history, and Latest Portfolio via API/FTP. Feed access, sample schema, historical holdings, authentication, rate limits, pricing, and rights were not verified."
+    },
+    {
+      "source_id": "ace-mf-nxt-platform",
+      "organization_id": "ace-mf-nxt",
+      "source_name": "ACE MF NXT research platform",
+      "source_type": "VENDOR_RESEARCH_PLATFORM",
+      "official_url": "https://www.accordfintech.com/ace-mf-nxt",
+      "data_categories": ["MUTUAL_FUND_RESEARCH", "PORTFOLIO_HOLDINGS"],
+      "supported_formats": [],
+      "access_method": "UNKNOWN",
+      "authentication_required": null,
+      "reporting_frequency": "UNKNOWN",
+      "historical_availability": null,
+      "technical_status": "UNVERIFIED",
+      "operational_status": "NOT_ENABLED",
+      "last_verified_at": "2026-12-10",
+      "notes": "Vendor-reported AMC coverage and portfolio features only. API/raw-feed access, sample fields, historical depth, pricing, and rights were not verified."
+    },
+    {
+      "source_id": "morningstar-india-data",
+      "organization_id": "morningstar",
+      "source_name": "Morningstar India data/API candidate",
+      "source_type": "VENDOR_DATA_FEED",
+      "official_url": "https://developer.morningstar.com/",
+      "data_categories": ["SCHEME_METADATA", "NAV", "PORTFOLIO_HOLDINGS"],
+      "supported_formats": [],
+      "access_method": "UNKNOWN",
+      "authentication_required": null,
+      "reporting_frequency": "UNKNOWN",
+      "historical_availability": null,
+      "technical_status": "UNVERIFIED",
+      "operational_status": "NOT_ENABLED",
+      "last_verified_at": "2026-12-10",
+      "notes": "The public developer page returned an application shell; India-specific API, holdings fields, history, pricing, and rights remain unverified."
+    },
+    {
+      "source_id": "mfapi-nav-api",
+      "organization_id": "mfapi",
+      "source_name": "MFAPI.in scheme metadata and NAV API",
+      "source_type": "NAV_API",
+      "official_url": "https://www.mfapi.in/docs/",
+      "data_categories": ["SCHEME_METADATA", "NAV"],
+      "supported_formats": ["JSON"],
+      "access_method": "API",
+      "authentication_required": false,
+      "reporting_frequency": "UNKNOWN",
+      "historical_availability": true,
+      "technical_status": "DOCUMENTED",
+      "operational_status": "NOT_ENABLED",
+      "last_verified_at": "2026-12-10",
+      "capabilities": {
+        "scheme_metadata": {"value": "YES", "evidence_ids": ["mfapi-api-docs"]},
+        "latest_nav": {"value": "YES", "evidence_ids": ["mfapi-api-docs"]},
+        "historical_nav": {"value": "YES", "evidence_ids": ["mfapi-api-docs"]},
+        "latest_holdings": {"value": "NO", "evidence_ids": ["mfapi-api-docs"]}
+      },
+      "notes": "Documentation describes scheme search/list, latest NAV, and historical NAV endpoints; no holdings endpoint is documented. Documentation says no authentication and rate-limited but gives no numeric quota or SLA. Commercial rights remain UNKNOWN."
+    },
+    {
+      "source_id": "amfi-nav-reference",
+      "organization_id": "amfi",
+      "source_name": "AMFI NAV reference file and terms",
+      "source_type": "NAV_REFERENCE_FILE",
+      "official_url": "https://portal.amfiindia.com/spages/NAVAll.txt",
+      "data_categories": ["SCHEME_METADATA", "NAV"],
+      "supported_formats": ["TXT"],
+      "access_method": "DIRECT_DOWNLOAD",
+      "authentication_required": false,
+      "reporting_frequency": "UNKNOWN",
+      "historical_availability": null,
+      "technical_status": "ROUTE_VERIFIED",
+      "operational_status": "NOT_ENABLED",
+      "last_verified_at": "2026-12-10",
+      "capabilities": {
+        "scheme_metadata": {"value": "YES", "evidence_ids": ["amfi-nav-file"]},
+        "latest_nav": {"value": "YES", "evidence_ids": ["amfi-nav-file"]}
+      },
+      "notes": "Official semicolon-delimited NAV reference with scheme codes, scheme-option ISINs, NAV and date; it is not underlying holdings. Published terms limit use to personal/non-commercial purposes and restrict significant electronic storage, public display, and derivative use without permission. Commercial use is not approved."
+    },
+    {
+      "source_id": "nse-nifty-tri",
+      "organization_id": "nse-indices",
+      "source_name": "Nifty TRI benchmark data candidate",
+      "source_type": "BENCHMARK_TRI",
+      "official_url": "https://www.niftyindices.com/",
+      "data_categories": ["BENCHMARK_TRI"],
+      "supported_formats": [],
+      "access_method": "UNKNOWN",
+      "authentication_required": null,
+      "reporting_frequency": "UNKNOWN",
+      "historical_availability": null,
+      "technical_status": "UNVERIFIED",
+      "operational_status": "NOT_ENABLED",
+      "last_verified_at": "2026-12-10",
+      "notes": "Index provider identified. Historical daily TRI route timed out during Phase 7A; access method, history, pricing, and rights remain unverified."
+    },
+    {
+      "source_id": "bse-tri",
+      "organization_id": "bse-indices",
+      "source_name": "BSE TRI benchmark data candidate",
+      "source_type": "BENCHMARK_TRI",
+      "official_url": "https://www.bseindices.com/",
+      "data_categories": ["BENCHMARK_TRI"],
+      "supported_formats": [],
+      "access_method": "UNKNOWN",
+      "authentication_required": null,
+      "reporting_frequency": "UNKNOWN",
+      "historical_availability": null,
+      "technical_status": "UNVERIFIED",
+      "operational_status": "NOT_ENABLED",
+      "last_verified_at": "2026-12-10",
+      "notes": "Index provider identified, but the site exposed an application shell and no historical daily TRI data route was verified. Access method, pricing, and rights remain unknown."
+    }
+  ],
+  "evidence": [
+    {
+      "evidence_id": "ppfas-archive-page",
+      "source_id": "ppfas-ppfcf-portfolio",
+      "evidence_type": "FIRST_PARTY_PAGE",
+      "claim": "Official PPFAS portfolio archive lists monthly reports and historical year sections.",
+      "evidence_url": "https://amc.ppfas.com/downloads/portfolio-disclosure/",
+      "checked_at": "2026-12-10",
+      "verification_notes": "Phase 7A same-day source check; archive entries observed. Individual historical workbook compatibility was not asserted."
+    },
+    {
+      "evidence_id": "ppfas-nov-2026-sample",
+      "source_id": "ppfas-ppfcf-portfolio",
+      "evidence_type": "FIRST_PARTY_SAMPLE",
+      "claim": "Official November 2026 PPFCF XLSX sample inspected read-only.",
+      "evidence_url": "https://amc.ppfas.com/downloads/portfolio-disclosure/2026/PPFCF_PPFAS_Monthly_Portfolio_Report_November_30_2026.xlsx?09122026",
+      "checked_at": "2026-12-10",
+      "reporting_date": "2026-11-30",
+      "sample_sha256": "21CDF4E6F23019F560732EAAE60C699FEBC6C24AC519E6C5D32C056EDEEA97A1",
+      "verification_notes": "Actual workbook already present in data/raw and validated in Phase 6B; exact workbook hash recorded before this implementation."
+    },
+    {
+      "evidence_id": "ppfas-import-regression",
+      "source_id": "ppfas-ppfcf-portfolio",
+      "evidence_type": "TEST_RESULT",
+      "claim": "Actual-workbook importer regression verifies source row 138 and 172 mapping and unresolved raw values.",
+      "evidence_url": "https://amc.ppfas.com/downloads/portfolio-disclosure/2026/PPFCF_PPFAS_Monthly_Portfolio_Report_November_30_2026.xlsx?09122026",
+      "checked_at": "2026-12-10",
+      "reporting_date": "2026-11-30",
+      "sample_sha256": "21CDF4E6F23019F560732EAAE60C699FEBC6C24AC519E6C5D32C056EDEEA97A1",
+      "verification_notes": "Regression coverage is in tests/test_ppfas_flexicap_importer.py. The sample still has unresolved weight/exposure and NIL subtotal validation blockers."
+    },
+    {
+      "evidence_id": "nippon-scheme-page",
+      "source_id": "nippon-flexicap-portfolio",
+      "evidence_type": "FIRST_PARTY_PAGE",
+      "claim": "Official Nippon India Flexi Cap scheme page identifies the scheme and links portfolio information.",
+      "evidence_url": "https://mf.nipponindiaim.com/FundsAndPerformance/Pages/NipponIndia-Flexi-Cap-Fund.aspx",
+      "checked_at": "2026-12-10",
+      "verification_notes": "Earlier official route check; an actual September 2026 sample is separately recorded."
+    },
+    {
+      "evidence_id": "nippon-sep-2026-sample",
+      "source_id": "nippon-flexicap-portfolio",
+      "evidence_type": "FIRST_PARTY_SAMPLE",
+      "claim": "Official September 2026 Nippon India Flexi Cap XLSX sample inspected.",
+      "evidence_url": "https://mf.nipponindiaim.com/FundsAndPerformance/AdditionalInformationpertainingtoPortfolio/Additional-Information-pertaining-to-Portfolio-of-the-NipponIndia-Flexi-Cap-Fund-as-on-30th-Sep-2026.xlsx",
+      "checked_at": "2026-12-10",
+      "reporting_date": "2026-09-30",
+      "sample_sha256": "41363DAD85D6B769595A12B0CF890467FFD1A07C0E57B922BF2E0BFBA922658D",
+      "verification_notes": "Actual workbook already present in data/raw. Sample contains aggregated Other Domestic Equity and lacks ISIN, quantity, and market-value columns in the inspected detail table."
+    },
+    {
+      "evidence_id": "nippon-import-test",
+      "source_id": "nippon-flexicap-portfolio",
+      "evidence_type": "TEST_RESULT",
+      "claim": "Importer test confirms the actual Nippon sample is stored as partial disclosure with aggregate positions.",
+      "evidence_url": "https://mf.nipponindiaim.com/FundsAndPerformance/AdditionalInformationpertainingtoPortfolio/Additional-Information-pertaining-to-Portfolio-of-the-NipponIndia-Flexi-Cap-Fund-as-on-30th-Sep-2026.xlsx",
+      "checked_at": "2026-12-10",
+      "reporting_date": "2026-09-30",
+      "sample_sha256": "41363DAD85D6B769595A12B0CF890467FFD1A07C0E57B922BF2E0BFBA922658D",
+      "verification_notes": "Regression tests are in tests/test_nippon_flexicap_importer.py; partial status is not upgraded to complete."
+    },
+    {
+      "evidence_id": "hdfc-portfolio-route-check",
+      "source_id": "hdfc-portfolio",
+      "evidence_type": "FIRST_PARTY_PAGE",
+      "claim": "Candidate HDFC portfolio route returned 403; no workbook was verified.",
+      "evidence_url": "https://www.hdfcfund.com/statutory-disclosures/portfolio-disclosure",
+      "checked_at": "2026-12-10",
+      "verification_notes": "Access outcome from the Phase 7A route check; not evidence that the AMC lacks a portfolio disclosure."
+    },
+    {
+      "evidence_id": "sbi-portfolio-route-check",
+      "source_id": "sbi-portfolio",
+      "evidence_type": "FIRST_PARTY_PAGE",
+      "claim": "Candidate SBI portfolio route returned 404; no workbook was verified.",
+      "evidence_url": "https://www.sbimf.com/en-us/investor-services/portfolio-disclosure",
+      "checked_at": "2026-12-10",
+      "verification_notes": "Access outcome from the Phase 7A route check; not evidence that the AMC lacks a portfolio disclosure."
+    },
+    {
+      "evidence_id": "icici-site-check",
+      "source_id": "icici-prudential-portfolio",
+      "evidence_type": "FIRST_PARTY_PAGE",
+      "claim": "Official ICICI Prudential site was accessible; no portfolio file route was confirmed.",
+      "evidence_url": "https://www.icicipruamc.com/",
+      "checked_at": "2026-12-10",
+      "verification_notes": "No portfolio sample, format, or holdings fields were verified."
+    },
+    {
+      "evidence_id": "kotak-portfolio-route-check",
+      "source_id": "kotak-portfolio",
+      "evidence_type": "FIRST_PARTY_PAGE",
+      "claim": "Candidate Kotak portfolio route encountered bot protection.",
+      "evidence_url": "https://www.kotakmf.com/Information/Portfolio",
+      "checked_at": "2026-12-10",
+      "verification_notes": "No workaround or bypass was attempted; no portfolio sample was verified."
+    },
+    {
+      "evidence_id": "axis-portfolio-route-check",
+      "source_id": "axis-portfolio",
+      "evidence_type": "FIRST_PARTY_PAGE",
+      "claim": "Candidate Axis portfolio route returned not found.",
+      "evidence_url": "https://www.axismf.com/downloads/portfolio-disclosure",
+      "checked_at": "2026-12-10",
+      "verification_notes": "No portfolio sample or file format was verified."
+    },
+    {
+      "evidence_id": "mirae-site-check",
+      "source_id": "mirae-portfolio",
+      "evidence_type": "FIRST_PARTY_PAGE",
+      "claim": "Official Mirae Asset domain identified; candidate portfolio route was not found.",
+      "evidence_url": "https://www.miraeassetmf.co.in/",
+      "checked_at": "2026-12-10",
+      "verification_notes": "No portfolio sample or file format was verified."
+    },
+    {
+      "evidence_id": "uti-site-check",
+      "source_id": "uti-portfolio",
+      "evidence_type": "FIRST_PARTY_PAGE",
+      "claim": "UTI candidate disclosure page exposed an application shell without portfolio rows.",
+      "evidence_url": "https://www.utimf.com/",
+      "checked_at": "2026-12-10",
+      "verification_notes": "No usable portfolio document was verified."
+    },
+    {
+      "evidence_id": "dsp-downloads-page",
+      "source_id": "dsp-portfolio",
+      "evidence_type": "FIRST_PARTY_PAGE",
+      "claim": "DSP insights and downloads page was accessible, but no specific monthly portfolio file was verified.",
+      "evidence_url": "https://www.dspim.com/insights-and-downloads",
+      "checked_at": "2026-12-10",
+      "verification_notes": "No portfolio format, archive, or holding fields were established."
+    },
+    {
+      "evidence_id": "accord-market-data-claim",
+      "source_id": "accord-mutual-fund-feed",
+      "evidence_type": "VENDOR_CLAIM",
+      "claim": "Accord advertises scheme master, NAV, NAV history, and Latest Portfolio delivery via API/FTP.",
+      "evidence_url": "https://www.accordfintech.com/market-data-feed",
+      "checked_at": "2026-12-10",
+      "verification_notes": "Marketing statement only; not an inspected feed sample, contract, or technical test."
+    },
+    {
+      "evidence_id": "ace-mf-nxt-claim",
+      "source_id": "ace-mf-nxt-platform",
+      "evidence_type": "VENDOR_CLAIM",
+      "claim": "ACE MF NXT advertises mutual-fund research and portfolio features with broad AMC coverage.",
+      "evidence_url": "https://www.accordfintech.com/ace-mf-nxt",
+      "checked_at": "2026-12-10",
+      "verification_notes": "Vendor claim only; no raw feed, API, sample, schema, price, or contract was inspected."
+    },
+    {
+      "evidence_id": "morningstar-developer-page",
+      "source_id": "morningstar-india-data",
+      "evidence_type": "FIRST_PARTY_PAGE",
+      "claim": "Morningstar developer page was checked, but India-specific API and holdings documentation were not verified.",
+      "evidence_url": "https://developer.morningstar.com/",
+      "checked_at": "2026-12-10",
+      "verification_notes": "The page returned an application shell; no API call or data sample was attempted."
+    },
+    {
+      "evidence_id": "mfapi-api-docs",
+      "source_id": "mfapi-nav-api",
+      "evidence_type": "FIRST_PARTY_PAGE",
+      "claim": "MFAPI documentation describes scheme metadata, latest NAV, and historical NAV endpoints, with no documented holdings endpoint.",
+      "evidence_url": "https://www.mfapi.in/docs/",
+      "checked_at": "2026-12-10",
+      "verification_notes": "No numeric rate limit, commercial license, or holdings API was verified. A documented endpoint is not a commercial-use approval."
+    },
+    {
+      "evidence_id": "amfi-nav-file",
+      "source_id": "amfi-nav-reference",
+      "evidence_type": "FIRST_PARTY_PAGE",
+      "claim": "Official AMFI NAV reference file exposes scheme-level NAV and scheme-option metadata.",
+      "evidence_url": "https://portal.amfiindia.com/spages/NAVAll.txt",
+      "checked_at": "2026-12-10",
+      "verification_notes": "The file is scheme-level NAV, not security-level portfolio holdings."
+    },
+    {
+      "evidence_id": "amfi-terms",
+      "source_id": "amfi-nav-reference",
+      "evidence_type": "FIRST_PARTY_PAGE",
+      "claim": "AMFI published terms restrict use to personal/non-commercial purposes and restrict significant storage, public display, and derivative use without permission.",
+      "evidence_url": "https://www.amfiindia.com/terms-of-use",
+      "checked_at": "2026-12-10",
+      "verification_notes": "Commercial/public product use is not approved; obtain written permission and legal review."
+    },
+    {
+      "evidence_id": "nse-indices-site-check",
+      "source_id": "nse-nifty-tri",
+      "evidence_type": "FIRST_PARTY_PAGE",
+      "claim": "NSE Indices identified as the Nifty benchmark provider; historical daily TRI data route was not verified.",
+      "evidence_url": "https://www.niftyindices.com/",
+      "checked_at": "2026-12-10",
+      "verification_notes": "Historical-data page requests timed out during Phase 7A. No values were downloaded."
+    },
+    {
+      "evidence_id": "bse-indices-site-check",
+      "source_id": "bse-tri",
+      "evidence_type": "FIRST_PARTY_PAGE",
+      "claim": "BSE Indices identified as a benchmark provider; historical daily TRI data route was not verified.",
+      "evidence_url": "https://www.bseindices.com/",
+      "checked_at": "2026-12-10",
+      "verification_notes": "The site returned an application shell during Phase 7A. No values were downloaded."
+    }
+  ],
+  "rights": {
+    "ppfas-ppfcf-portfolio": {
+      "ACCESS": {"status": "UNKNOWN", "notes": "No use permission established."},
+      "DOWNLOAD": {"status": "UNKNOWN", "notes": "No use permission established."},
+      "HISTORICAL_STORAGE": {"status": "UNKNOWN", "notes": "No use permission established."},
+      "INTERNAL_ANALYSIS": {"status": "UNKNOWN", "notes": "No use permission established."},
+      "DERIVED_DISPLAY": {"status": "UNKNOWN", "notes": "No use permission established."},
+      "RAW_REDISTRIBUTION": {"status": "UNKNOWN", "notes": "No use permission established."},
+      "COMMERCIAL_USE": {"status": "UNKNOWN", "notes": "No use permission established."}
+    },
+    "nippon-flexicap-portfolio": {
+      "ACCESS": {"status": "UNKNOWN", "notes": "No use permission established."},
+      "DOWNLOAD": {"status": "UNKNOWN", "notes": "No use permission established."},
+      "HISTORICAL_STORAGE": {"status": "UNKNOWN", "notes": "No use permission established."},
+      "INTERNAL_ANALYSIS": {"status": "UNKNOWN", "notes": "No use permission established."},
+      "DERIVED_DISPLAY": {"status": "UNKNOWN", "notes": "No use permission established."},
+      "RAW_REDISTRIBUTION": {"status": "UNKNOWN", "notes": "No use permission established."},
+      "COMMERCIAL_USE": {"status": "UNKNOWN", "notes": "No use permission established."}
+    },
+    "hdfc-portfolio": {
+      "ACCESS": {"status": "UNKNOWN"}, "DOWNLOAD": {"status": "UNKNOWN"}, "HISTORICAL_STORAGE": {"status": "UNKNOWN"}, "INTERNAL_ANALYSIS": {"status": "UNKNOWN"}, "DERIVED_DISPLAY": {"status": "UNKNOWN"}, "RAW_REDISTRIBUTION": {"status": "UNKNOWN"}, "COMMERCIAL_USE": {"status": "UNKNOWN"}
+    },
+    "sbi-portfolio": {
+      "ACCESS": {"status": "UNKNOWN"}, "DOWNLOAD": {"status": "UNKNOWN"}, "HISTORICAL_STORAGE": {"status": "UNKNOWN"}, "INTERNAL_ANALYSIS": {"status": "UNKNOWN"}, "DERIVED_DISPLAY": {"status": "UNKNOWN"}, "RAW_REDISTRIBUTION": {"status": "UNKNOWN"}, "COMMERCIAL_USE": {"status": "UNKNOWN"}
+    },
+    "icici-prudential-portfolio": {
+      "ACCESS": {"status": "UNKNOWN"}, "DOWNLOAD": {"status": "UNKNOWN"}, "HISTORICAL_STORAGE": {"status": "UNKNOWN"}, "INTERNAL_ANALYSIS": {"status": "UNKNOWN"}, "DERIVED_DISPLAY": {"status": "UNKNOWN"}, "RAW_REDISTRIBUTION": {"status": "UNKNOWN"}, "COMMERCIAL_USE": {"status": "UNKNOWN"}
+    },
+    "kotak-portfolio": {
+      "ACCESS": {"status": "UNKNOWN"}, "DOWNLOAD": {"status": "UNKNOWN"}, "HISTORICAL_STORAGE": {"status": "UNKNOWN"}, "INTERNAL_ANALYSIS": {"status": "UNKNOWN"}, "DERIVED_DISPLAY": {"status": "UNKNOWN"}, "RAW_REDISTRIBUTION": {"status": "UNKNOWN"}, "COMMERCIAL_USE": {"status": "UNKNOWN"}
+    },
+    "axis-portfolio": {
+      "ACCESS": {"status": "UNKNOWN"}, "DOWNLOAD": {"status": "UNKNOWN"}, "HISTORICAL_STORAGE": {"status": "UNKNOWN"}, "INTERNAL_ANALYSIS": {"status": "UNKNOWN"}, "DERIVED_DISPLAY": {"status": "UNKNOWN"}, "RAW_REDISTRIBUTION": {"status": "UNKNOWN"}, "COMMERCIAL_USE": {"status": "UNKNOWN"}
+    },
+    "mirae-portfolio": {
+      "ACCESS": {"status": "UNKNOWN"}, "DOWNLOAD": {"status": "UNKNOWN"}, "HISTORICAL_STORAGE": {"status": "UNKNOWN"}, "INTERNAL_ANALYSIS": {"status": "UNKNOWN"}, "DERIVED_DISPLAY": {"status": "UNKNOWN"}, "RAW_REDISTRIBUTION": {"status": "UNKNOWN"}, "COMMERCIAL_USE": {"status": "UNKNOWN"}
+    },
+    "uti-portfolio": {
+      "ACCESS": {"status": "UNKNOWN"}, "DOWNLOAD": {"status": "UNKNOWN"}, "HISTORICAL_STORAGE": {"status": "UNKNOWN"}, "INTERNAL_ANALYSIS": {"status": "UNKNOWN"}, "DERIVED_DISPLAY": {"status": "UNKNOWN"}, "RAW_REDISTRIBUTION": {"status": "UNKNOWN"}, "COMMERCIAL_USE": {"status": "UNKNOWN"}
+    },
+    "dsp-portfolio": {
+      "ACCESS": {"status": "UNKNOWN"}, "DOWNLOAD": {"status": "UNKNOWN"}, "HISTORICAL_STORAGE": {"status": "UNKNOWN"}, "INTERNAL_ANALYSIS": {"status": "UNKNOWN"}, "DERIVED_DISPLAY": {"status": "UNKNOWN"}, "RAW_REDISTRIBUTION": {"status": "UNKNOWN"}, "COMMERCIAL_USE": {"status": "UNKNOWN"}
+    },
+    "accord-mutual-fund-feed": {
+      "ACCESS": {"status": "UNKNOWN"}, "DOWNLOAD": {"status": "UNKNOWN"}, "HISTORICAL_STORAGE": {"status": "UNKNOWN"}, "INTERNAL_ANALYSIS": {"status": "UNKNOWN"}, "DERIVED_DISPLAY": {"status": "UNKNOWN"}, "RAW_REDISTRIBUTION": {"status": "UNKNOWN"}, "COMMERCIAL_USE": {"status": "UNKNOWN"}
+    },
+    "ace-mf-nxt-platform": {
+      "ACCESS": {"status": "UNKNOWN"}, "DOWNLOAD": {"status": "UNKNOWN"}, "HISTORICAL_STORAGE": {"status": "UNKNOWN"}, "INTERNAL_ANALYSIS": {"status": "UNKNOWN"}, "DERIVED_DISPLAY": {"status": "UNKNOWN"}, "RAW_REDISTRIBUTION": {"status": "UNKNOWN"}, "COMMERCIAL_USE": {"status": "UNKNOWN"}
+    },
+    "morningstar-india-data": {
+      "ACCESS": {"status": "UNKNOWN"}, "DOWNLOAD": {"status": "UNKNOWN"}, "HISTORICAL_STORAGE": {"status": "UNKNOWN"}, "INTERNAL_ANALYSIS": {"status": "UNKNOWN"}, "DERIVED_DISPLAY": {"status": "UNKNOWN"}, "RAW_REDISTRIBUTION": {"status": "UNKNOWN"}, "COMMERCIAL_USE": {"status": "UNKNOWN"}
+    },
+    "mfapi-nav-api": {
+      "ACCESS": {"status": "UNKNOWN"}, "DOWNLOAD": {"status": "UNKNOWN"}, "HISTORICAL_STORAGE": {"status": "UNKNOWN"}, "INTERNAL_ANALYSIS": {"status": "UNKNOWN"}, "DERIVED_DISPLAY": {"status": "UNKNOWN"}, "RAW_REDISTRIBUTION": {"status": "UNKNOWN"}, "COMMERCIAL_USE": {"status": "UNKNOWN"}
+    },
+    "amfi-nav-reference": {
+      "ACCESS": {"status": "RESTRICTED", "scope": "Personal and non-commercial use only; commercial public-facing use is not covered.", "evidence_id": "amfi-terms", "notes": "Public accessibility does not grant commercial permission."},
+      "DOWNLOAD": {"status": "RESTRICTED", "scope": "Personal and non-commercial use only; commercial public-facing use is not covered.", "evidence_id": "amfi-terms", "notes": "Commercial download use requires written permission."},
+      "HISTORICAL_STORAGE": {"status": "WRITTEN_APPROVAL_REQUIRED", "scope": "Significant electronic storage is restricted without permission.", "evidence_id": "amfi-terms", "notes": "No historical storage approval recorded."},
+      "INTERNAL_ANALYSIS": {"status": "RESTRICTED", "scope": "Personal and non-commercial use only; commercial internal processing is not covered.", "evidence_id": "amfi-terms", "notes": "FundLens commercial use is not covered."},
+      "DERIVED_DISPLAY": {"status": "WRITTEN_APPROVAL_REQUIRED", "scope": "Public display and derivative use are restricted without permission.", "evidence_id": "amfi-terms", "notes": "Derived output rights require written clarification."},
+      "RAW_REDISTRIBUTION": {"status": "RESTRICTED", "scope": "Raw redistribution is not authorized by the reviewed terms.", "evidence_id": "amfi-terms", "notes": "No redistribution permission recorded."},
+      "COMMERCIAL_USE": {"status": "WRITTEN_APPROVAL_REQUIRED", "scope": "Commercial use requires written agreement.", "evidence_id": "amfi-terms", "notes": "Not commercially approved."}
+    },
+    "nse-nifty-tri": {
+      "ACCESS": {"status": "UNKNOWN"}, "DOWNLOAD": {"status": "UNKNOWN"}, "HISTORICAL_STORAGE": {"status": "UNKNOWN"}, "INTERNAL_ANALYSIS": {"status": "UNKNOWN"}, "DERIVED_DISPLAY": {"status": "UNKNOWN"}, "RAW_REDISTRIBUTION": {"status": "UNKNOWN"}, "COMMERCIAL_USE": {"status": "UNKNOWN"}
+    },
+    "bse-tri": {
+      "ACCESS": {"status": "UNKNOWN"}, "DOWNLOAD": {"status": "UNKNOWN"}, "HISTORICAL_STORAGE": {"status": "UNKNOWN"}, "INTERNAL_ANALYSIS": {"status": "UNKNOWN"}, "DERIVED_DISPLAY": {"status": "UNKNOWN"}, "RAW_REDISTRIBUTION": {"status": "UNKNOWN"}, "COMMERCIAL_USE": {"status": "UNKNOWN"}
+    }
+  }
+}
